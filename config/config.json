@@ -1,0 +1,25 @@
+{
+  "options": [
+    {
+      "name": "Please select",
+      "id": "0",
+      "description": "Select a task to view its description and documentation.",
+      "documentation": "This programs serves as a tool for users to carry out actions independently within the user context.",
+      "script": ""
+    },
+    {
+      "name": "User Info",
+      "id": "2",
+      "description": "Execute user script.",
+      "documentation": "Execute user script in scripts folder",
+      "script": "UserInfo.py"
+    },
+   {
+      "name": "Test Entry",
+      "id": "3",
+      "description": "This is a test entry. Script not exists.",
+      "documentation": "This is a test entry in the documentation field and is intended to show what happens if the script does not exist.",
+      "script": "TestInfo.py"
+   }
+  ]
+}
