@@ -58,21 +58,32 @@ function renderMenu() {
                     String(option.id)
                         .padStart(2, "0");
 
-                div.innerHTML = `
-                    <div class="option-name">
-                        <input
-                            type="radio"
-                            name="menu"
-                            value="${index}"
-                            ${index === 0 ? "checked" : ""}
-                        >
-                        ${displayId}: ${option.name}
-                    </div>
+                if (index === 0) {
+                    div.innerHTML = `
+                        <div class="option-name">
+                            ${option.name}
+                        </div>
 
-                    <div class="option-description">
-                        ${option.description}
-                    </div>
-                `;
+                        <div class="option-description">
+                            ${option.description}
+                        </div>
+                    `;
+                } else {
+                    div.innerHTML = `
+                        <div class="option-name">
+                            <input
+                                type="radio"
+                                name="menu"
+                                value="${index}"
+                            >
+                            ${displayId}: ${option.name}
+                        </div>
+
+                        <div class="option-description">
+                            ${option.description}
+                        </div>
+                    `;
+                }
 
                 div.addEventListener(
                     "click",
@@ -99,11 +110,15 @@ function selectOption(index) {
             )
         );
 
-    document
-        .querySelectorAll(
-            'input[name="menu"]'
-        )[index]
-        .checked = true;
+    if (index > 0) {
+        const radioButtons =
+            document.querySelectorAll(
+                'input[name="menu"]'
+            );
+        if (radioButtons.length > index - 1) {
+            radioButtons[index - 1].checked = true;
+        }
+    }
 
     document
         .querySelectorAll(
@@ -131,7 +146,7 @@ function selectOption(index) {
         );
 
     startButton.disabled =
-        !selectedOption.script;
+        selectedOption.script === "" || !selectedOption.script;
 
     updateStatus(
         "Ready",

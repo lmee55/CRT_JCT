@@ -1,11 +1,12 @@
 package de.lufthansa.usermaintenance.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
+
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class ConfigService {
 
@@ -37,22 +38,27 @@ public class ConfigService {
         Set<String> scripts =
                 new HashSet<>();
 
-        Pattern pattern =
-                Pattern.compile(
-                        "\"script\"\\s*:\\s*\"([^\"]*)\"");
+        ObjectMapper objectMapper =
+                new ObjectMapper();
 
-        Matcher matcher =
-                pattern.matcher(json);
+        JsonNode root =
+                objectMapper.readTree(json);
 
-        while (matcher.find()) {
+        JsonNode optionsArray =
+                root.get("options");
 
-            String script =
-                    matcher.group(1);
-
-            if (!script.isBlank()) {
-
-                scripts.add(script);
-            }
+        if (optionsArray != null && optionsArray.isArray()) {
+            optionsArray.forEach(option -> {
+                JsonNode scriptNode =
+                        option.get("script");
+                if (scriptNode != null) {
+                    String script =
+                            scriptNode.asText();
+                    if (!script.isBlank()) {
+                        scripts.add(script);
+                    }
+                }
+            });
         }
 
         return scripts;

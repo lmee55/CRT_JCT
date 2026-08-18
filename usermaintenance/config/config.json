@@ -9,17 +9,24 @@
     },
     {
       "name": "User Info",
-      "id": "2",
+      "id": "1",
       "description": "Execute user script.",
       "documentation": "Execute user script in scripts folder",
       "script": "UserInfo.py"
     },
-   {
+    {
+      "name": "Test Script Bash",
+      "id": "2",
+      "description": "Execution test for bash.",
+      "documentation": "This menue button is to test a bash script.",
+      "script": "CheckBash.sh"
+    },
+    {
       "name": "Test Entry",
       "id": "3",
       "description": "This is a test entry. Script not exists.",
       "documentation": "This is a test entry in the documentation field and is intended to show what happens if the script does not exist.",
       "script": "TestInfo.py"
-   }
+    }
   ]
 }

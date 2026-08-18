@@ -9,6 +9,14 @@ public class ExecuteRequest {
     }
 
     public void setScript(String script) {
-        this.script = script;
+        if (script != null) {
+            this.script = script.trim();
+        } else {
+            this.script = script;
+        }
+    }
+
+    public boolean isValid() {
+        return script != null && !script.isBlank();
     }
 }

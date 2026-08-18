@@ -29,13 +29,37 @@ public class ConfigServlet extends HttpServlet {
 
             response.setCharacterEncoding(
                     "UTF-8");
+            response.setHeader(
+                    "Access-Control-Allow-Origin", "*");
+            response.setHeader(
+                    "Access-Control-Allow-Methods", "GET, OPTIONS");
+            response.setHeader(
+                    "Access-Control-Allow-Headers", "Content-Type");
 
             response.getWriter().write(
                     configService.getConfig());
 
         } catch (Exception e) {
 
+            response.setStatus(
+                    HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             throw new ServletException(e);
         }
+    }
+
+    @Override
+    protected void doOptions(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        response.setHeader(
+                "Access-Control-Allow-Origin", "*");
+        response.setHeader(
+                "Access-Control-Allow-Methods", "GET, OPTIONS");
+        response.setHeader(
+                "Access-Control-Allow-Headers", "Content-Type");
+        response.setStatus(
+                HttpServletResponse.SC_OK);
     }
 }

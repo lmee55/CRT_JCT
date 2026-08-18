@@ -1,0 +1,8 @@
+de/lufthansa/usermaintenance/service/ScriptService.class
+de/lufthansa/usermaintenance/service/LogService.class
+de/lufthansa/usermaintenance/api/TestServlet.class
+de/lufthansa/usermaintenance/api/ExecuteServlet.class
+de/lufthansa/usermaintenance/api/ExecuteRequest.class
+de/lufthansa/usermaintenance/api/ExecuteResponse.class
+de/lufthansa/usermaintenance/service/ConfigService.class
+de/lufthansa/usermaintenance/api/ConfigServlet.class

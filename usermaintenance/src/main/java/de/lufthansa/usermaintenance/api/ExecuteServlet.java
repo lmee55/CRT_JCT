@@ -32,6 +32,12 @@ public class ExecuteServlet extends HttpServlet {
 
         response.setCharacterEncoding(
                 "UTF-8");
+        response.setHeader(
+                "Access-Control-Allow-Origin", "*");
+        response.setHeader(
+                "Access-Control-Allow-Methods", "POST, OPTIONS");
+        response.setHeader(
+                "Access-Control-Allow-Headers", "Content-Type");
 
         try {
 
@@ -39,6 +45,19 @@ public class ExecuteServlet extends HttpServlet {
                     objectMapper.readValue(
                             request.getInputStream(),
                             ExecuteRequest.class);
+
+            if (!executeRequest.isValid()) {
+                response.setStatus(
+                        HttpServletResponse.SC_BAD_REQUEST);
+                ExecuteResponse executeResponse =
+                        new ExecuteResponse(
+                                false,
+                                "Script name is required");
+                objectMapper.writeValue(
+                        response.getWriter(),
+                        executeResponse);
+                return;
+            }
 
             String output =
                     scriptService.executeScript(
@@ -49,6 +68,20 @@ public class ExecuteServlet extends HttpServlet {
                             true,
                             output);
 
+            response.setStatus(
+                    HttpServletResponse.SC_OK);
+            objectMapper.writeValue(
+                    response.getWriter(),
+                    executeResponse);
+
+        } catch (IllegalArgumentException e) {
+
+            response.setStatus(
+                    HttpServletResponse.SC_BAD_REQUEST);
+            ExecuteResponse executeResponse =
+                    new ExecuteResponse(
+                            false,
+                            e.getMessage());
             objectMapper.writeValue(
                     response.getWriter(),
                     executeResponse);
@@ -57,6 +90,8 @@ public class ExecuteServlet extends HttpServlet {
 
             e.printStackTrace();
 
+            response.setStatus(
+                    HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             ExecuteResponse executeResponse =
                     new ExecuteResponse(
                             false,
@@ -66,5 +101,21 @@ public class ExecuteServlet extends HttpServlet {
                     response.getWriter(),
                     executeResponse);
         }
+    }
+
+    @Override
+    protected void doOptions(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws ServletException, IOException {
+
+        response.setHeader(
+                "Access-Control-Allow-Origin", "*");
+        response.setHeader(
+                "Access-Control-Allow-Methods", "POST, OPTIONS");
+        response.setHeader(
+                "Access-Control-Allow-Headers", "Content-Type");
+        response.setStatus(
+                HttpServletResponse.SC_OK);
     }
 }

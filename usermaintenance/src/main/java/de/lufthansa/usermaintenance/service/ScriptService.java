@@ -3,6 +3,7 @@ package de.lufthansa.usermaintenance.service;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.file.Path;
+import java.util.concurrent.TimeUnit;
 
 public class ScriptService {
 
@@ -14,6 +15,21 @@ public class ScriptService {
 
     public String executeScript(String scriptName)
             throws Exception {
+
+        if (scriptName == null || scriptName.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Script name cannot be null or empty");
+        }
+
+        if (scriptName.contains("..")
+                || scriptName.startsWith("/")
+                || scriptName.contains("\\")) {
+            logService.log(
+                    "SCRIPT_BLOCKED",
+                    scriptName + " - Path traversal attempt");
+            throw new RuntimeException(
+                    "Invalid script name");
+        }
 
         if (!configService
                 .getAllowedScripts()
@@ -62,8 +78,16 @@ public class ScriptService {
             }
         }
 
-        int exitCode =
-                process.waitFor();
+        int exitCode;
+        if (!process.waitFor(30, TimeUnit.SECONDS)) {
+            process.destroy();
+            logService.log(
+                    "SCRIPT_TIMEOUT",
+                    scriptName);
+            throw new RuntimeException(
+                    "Script execution timeout (30 seconds)");
+        }
+        exitCode = process.exitValue();
 
         logService.log(
                 "SCRIPT_END",
