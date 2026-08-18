@@ -2,6 +2,7 @@ package de.lufthansa.usermaintenance.service;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
 
@@ -67,7 +68,8 @@ public class ScriptService {
         try (BufferedReader reader =
                      new BufferedReader(
                              new InputStreamReader(
-                                     process.getInputStream()))) {
+                                     process.getInputStream(),
+                                     StandardCharsets.UTF_8))) {
 
             String line;
 
@@ -80,7 +82,7 @@ public class ScriptService {
 
         int exitCode;
         if (!process.waitFor(30, TimeUnit.SECONDS)) {
-            process.destroy();
+            process.destroyForcibly();
             logService.log(
                     "SCRIPT_TIMEOUT",
                     scriptName);
@@ -100,5 +102,16 @@ public class ScriptService {
         output.append(exitCode);
 
         return output.toString();
+    }
+
+    public void logAudit(
+            String clientIp,
+            String scriptName,
+            String status) {
+        logService.log(
+                "AUDIT",
+                "IP=" + clientIp
+                + " Script=" + scriptName
+                + " Status=" + status);
     }
 }

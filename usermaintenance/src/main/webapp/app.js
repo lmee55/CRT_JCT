@@ -11,15 +11,25 @@ async function loadConfig() {
         const response =
             await fetch(CONFIG_URL);
 
+        if (!response.ok) {
+            throw new Error(
+                `HTTP Error: ${response.status}`);
+        }
+
         configuration =
             await response.json();
+
+        if (!validateConfiguration(configuration)) {
+            throw new Error(
+                "Invalid configuration format");
+        }
 
         renderMenu();
 
     } catch (error) {
 
         updateStatus(
-            "Unable to load configuration.",
+            "Unable to load configuration: " + error.message,
             "error"
         );
 
@@ -27,12 +37,49 @@ async function loadConfig() {
     }
 }
 
+function validateConfiguration(config) {
+    if (!config || !Array.isArray(config.options)) {
+        return false;
+    }
+    return config.options.every(opt =>
+        opt.id !== undefined &&
+        opt.name &&
+        opt.description !== undefined
+    );
+}
+
+window.addEventListener(
+    "unhandledrejection",
+    event => {
+        console.error(
+            "Unhandled promise rejection:",
+            event.reason);
+        updateStatus(
+            "An unexpected error occurred",
+            "error");
+    }
+);
+
 function renderMenu() {
+
+    if (!configuration || !configuration.options) {
+        updateStatus(
+            "Configuration is missing",
+            "error"
+        );
+        return;
+    }
 
     const container =
         document.getElementById(
             "menu-container"
         );
+
+    if (!container) {
+        console.error(
+            "menu-container element not found");
+        return;
+    }
 
     container.innerHTML = "";
 
@@ -58,32 +105,40 @@ function renderMenu() {
                     String(option.id)
                         .padStart(2, "0");
 
+                const nameDiv =
+                    document.createElement(
+                        "div");
+                nameDiv.className =
+                    "option-name";
+
                 if (index === 0) {
-                    div.innerHTML = `
-                        <div class="option-name">
-                            ${option.name}
-                        </div>
-
-                        <div class="option-description">
-                            ${option.description}
-                        </div>
-                    `;
+                    nameDiv.textContent =
+                        option.name;
                 } else {
-                    div.innerHTML = `
-                        <div class="option-name">
-                            <input
-                                type="radio"
-                                name="menu"
-                                value="${index}"
-                            >
-                            ${displayId}: ${option.name}
-                        </div>
+                    const radio =
+                        document.createElement(
+                            "input");
+                    radio.type = "radio";
+                    radio.name = "menu";
+                    radio.value = index;
+                    nameDiv.appendChild(radio);
 
-                        <div class="option-description">
-                            ${option.description}
-                        </div>
-                    `;
+                    const text =
+                        document.createTextNode(
+                            `${displayId}: ${option.name}`);
+                    nameDiv.appendChild(text);
                 }
+
+                div.appendChild(nameDiv);
+
+                const descDiv =
+                    document.createElement(
+                        "div");
+                descDiv.className =
+                    "option-description";
+                descDiv.textContent =
+                    option.description;
+                div.appendChild(descDiv);
 
                 div.addEventListener(
                     "click",
@@ -181,7 +236,7 @@ document
 
 async function executeScript() {
 
-    if (!selectedOption.script) {
+    if (!selectedOption || !selectedOption.script) {
 
         updateStatus(
             "Please select a function.",
@@ -205,7 +260,9 @@ async function executeScript() {
                     method: "POST",
                     headers: {
                         "Content-Type":
-                            "application/json"
+                            "application/json",
+                        "X-Requested-With":
+                            "XMLHttpRequest"
                     },
                     body: JSON.stringify({
                         script:
@@ -214,20 +271,25 @@ async function executeScript() {
                 }
             );
 
+        if (!response.ok) {
+            throw new Error(
+                `HTTP Error: ${response.status}`);
+        }
+
         const result =
             await response.json();
 
-        if (result.success) {
+        if (result && result.success === true) {
 
             updateStatus(
-                result.message,
+                result.message || "Script executed successfully",
                 "success"
             );
 
         } else {
 
             updateStatus(
-                result.message,
+                result?.message || "Script execution failed",
                 "error"
             );
         }
@@ -235,9 +297,11 @@ async function executeScript() {
     } catch (error) {
 
         updateStatus(
-            error.message,
+            "Error: " + error.message,
             "error"
         );
+
+        console.error(error);
     }
 }
 

@@ -35,6 +35,12 @@ public class ConfigServlet extends HttpServlet {
                     "Access-Control-Allow-Methods", "GET, OPTIONS");
             response.setHeader(
                     "Access-Control-Allow-Headers", "Content-Type");
+            response.setHeader(
+                    "X-Content-Type-Options", "nosniff");
+            response.setHeader(
+                    "X-Frame-Options", "DENY");
+            response.setHeader(
+                    "Cache-Control", "public, max-age=3600");
 
             response.getWriter().write(
                     configService.getConfig());
@@ -59,6 +65,8 @@ public class ConfigServlet extends HttpServlet {
                 "Access-Control-Allow-Methods", "GET, OPTIONS");
         response.setHeader(
                 "Access-Control-Allow-Headers", "Content-Type");
+        response.setHeader(
+                "X-Content-Type-Options", "nosniff");
         response.setStatus(
                 HttpServletResponse.SC_OK);
     }

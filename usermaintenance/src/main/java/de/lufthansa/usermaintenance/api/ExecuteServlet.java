@@ -37,7 +37,16 @@ public class ExecuteServlet extends HttpServlet {
         response.setHeader(
                 "Access-Control-Allow-Methods", "POST, OPTIONS");
         response.setHeader(
-                "Access-Control-Allow-Headers", "Content-Type");
+                "Access-Control-Allow-Headers", "Content-Type, X-Requested-With");
+        response.setHeader(
+                "X-Content-Type-Options", "nosniff");
+        response.setHeader(
+                "X-Frame-Options", "DENY");
+
+        String clientIp = request.getHeader("X-Forwarded-For");
+        if (clientIp == null || clientIp.isEmpty()) {
+            clientIp = request.getRemoteAddr();
+        }
 
         try {
 
@@ -74,6 +83,11 @@ public class ExecuteServlet extends HttpServlet {
                     response.getWriter(),
                     executeResponse);
 
+            logExecutionAudit(
+                    clientIp,
+                    executeRequest.getScript(),
+                    "SUCCESS");
+
         } catch (IllegalArgumentException e) {
 
             response.setStatus(
@@ -85,6 +99,11 @@ public class ExecuteServlet extends HttpServlet {
             objectMapper.writeValue(
                     response.getWriter(),
                     executeResponse);
+
+            logExecutionAudit(
+                    clientIp,
+                    "unknown",
+                    "VALIDATION_ERROR");
 
         } catch (Exception e) {
 
@@ -100,7 +119,22 @@ public class ExecuteServlet extends HttpServlet {
             objectMapper.writeValue(
                     response.getWriter(),
                     executeResponse);
+
+            logExecutionAudit(
+                    clientIp,
+                    "unknown",
+                    "EXECUTION_ERROR");
         }
+    }
+
+    private void logExecutionAudit(
+            String clientIp,
+            String scriptName,
+            String status) {
+        scriptService.logAudit(
+                clientIp,
+                scriptName,
+                status);
     }
 
     @Override
@@ -114,7 +148,9 @@ public class ExecuteServlet extends HttpServlet {
         response.setHeader(
                 "Access-Control-Allow-Methods", "POST, OPTIONS");
         response.setHeader(
-                "Access-Control-Allow-Headers", "Content-Type");
+                "Access-Control-Allow-Headers", "Content-Type, X-Requested-With");
+        response.setHeader(
+                "X-Content-Type-Options", "nosniff");
         response.setStatus(
                 HttpServletResponse.SC_OK);
     }
