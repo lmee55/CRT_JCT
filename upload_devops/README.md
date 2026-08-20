@@ -45,4 +45,16 @@ Zielpfad, Branch und Commit-Nachricht angeben:
 	/rules/rule.xml
 ```
 
+Alternativ kann als zweites Argument die URL jedes Azure-Repositories angegeben
+werden. Organisation, Projekt und Repository werden daraus ermittelt; die Datei
+wird unter ihrem lokalen Dateinamen im Repository-Root abgelegt:
+
+```bash
+./upload_to_azure_repos.sh \
+	-b main \
+	-m '1st commit message' \
+	./testfile \
+	https://LHG-Crew@dev.azure.com/LHG-Crew/CRT_JCT/_git/CRT_JCT_RuleConnect
+```
+
 Der Branch muss bereits existieren. Bei konkurrierenden Aenderungen bricht Azure DevOps den Push ab, wenn sich der Branch seit dem Lesen des Branch-Stands geaendert hat. Das Script kodiert den Dateiinhalt als Base64 und kann daher auch Binaerdateien uebertragen.

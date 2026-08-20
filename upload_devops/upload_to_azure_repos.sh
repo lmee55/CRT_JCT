@@ -5,11 +5,12 @@ set -euo pipefail
 organization="LHG-Crew"
 project="CRT_JCT"
 repository="CRT_JCT_RuleConnect"
+auth_user="$organization"
 branch="main"
 commit_message="Upload file"
 
 usage() {
-    printf 'Usage: %s [-b branch] [-m commit-message] FILE [REPOSITORY_PATH]\n' "$0"
+    printf 'Usage: %s [-b branch] [-m commit-message] FILE [REPOSITORY_PATH|REPOSITORY_URL]\n' "$0"
     printf '\nEnvironment: AZURE_DEVOPS_PAT must contain a PAT with Code Read & Write permission.\n'
 }
 
@@ -35,7 +36,23 @@ if [[ $# -lt 1 || $# -gt 2 ]]; then
 fi
 
 local_file=$1
-repository_path=${2:-/$(basename "$local_file")}
+repository_path=""
+if [[ $# -eq 2 && ( "$2" == http://* || "$2" == https://* ) ]]; then
+    repository_url=${2%/}
+    if [[ "$repository_url" =~ ^https://([^@/]+@)?dev\.azure\.com/([^/]+)/([^/]+)/_git/([^/?]+)$ ]]; then
+        auth_user=${BASH_REMATCH[1]%@}
+        auth_user=${auth_user:-${BASH_REMATCH[2]}}
+        organization=${BASH_REMATCH[2]}
+        project=${BASH_REMATCH[3]}
+        repository=${BASH_REMATCH[4]}
+    else
+        printf 'Error: invalid Azure Repos URL: %s\n' "$2" >&2
+        exit 2
+    fi
+else
+    repository_path=${2:-/$(basename "$local_file")}
+fi
+repository_path=${repository_path:-/$(basename "$local_file")}
 repository_path=/${repository_path#/}
 
 if [[ ! -f "$local_file" || ! -r "$local_file" ]]; then
@@ -61,7 +78,7 @@ item_body=$(mktemp)
 push_body=$(mktemp)
 auth_file=$(mktemp)
 chmod 600 "$auth_file"
-printf 'machine dev.azure.com login LHG-Crew password %s\n' "$AZURE_DEVOPS_PAT" >"$auth_file"
+printf 'machine dev.azure.com login %s password %s\n' "$auth_user" "$AZURE_DEVOPS_PAT" >"$auth_file"
 cleanup() {
     rm -f "$ref_response" "$item_body" "$push_body" "$auth_file"
 }
